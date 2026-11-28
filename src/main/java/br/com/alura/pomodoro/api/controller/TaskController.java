@@ -1,39 +1,45 @@
 package br.com.alura.pomodoro.api.controller;
 
 import br.com.alura.pomodoro.api.model.Task;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/tasks")
 public class TaskController {
 
     private List<Task> tasks = new ArrayList<>();
+    private AtomicLong nextId = new AtomicLong(1);
 
     public TaskController() {
-        tasks.add(new Task(1L, "Estudar Spring Boot", false));
-        tasks.add(new Task(2L, "Fazer exercicios de revisao", false));
-        tasks.add(new Task(3L, "Assistir aula de testes", true));
+        tasks.add(new Task(nextId.getAndIncrement(), "Estudar Spring Boot", false));
+        tasks.add(new Task(nextId.getAndIncrement(), "Fazer exercícios de revisão", false));
+        tasks.add(new Task(nextId.getAndIncrement(), "Assistir aula de testes", true));
     }
 
     @GetMapping
-    public List<Task> getTasks(@RequestParam(required = false) Boolean completed) {
+    public ResponseEntity<List<Task>> getTasks(@RequestParam(required = false) Boolean completed) {
         if (completed == null) {
-            return tasks;
+            return ResponseEntity.ok(tasks);
         }
-        return tasks.stream()
+
+        return ResponseEntity.ok(tasks.stream()
                 .filter(task -> task.getCompleted().equals(completed))
-                .toList();
+                .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
-    public Task getTaskById(@PathVariable Long id) {
+    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
         return tasks.stream()
                 .filter(task -> task.getId().equals(id))
                 .findFirst()
-                .orElse(null);
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
 }
