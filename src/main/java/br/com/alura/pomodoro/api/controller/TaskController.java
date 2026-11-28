@@ -1,6 +1,7 @@
 package br.com.alura.pomodoro.api.controller;
 
 import br.com.alura.pomodoro.api.model.Task;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,6 +41,13 @@ public class TaskController {
                 .findFirst()
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+        task.setId(nextId.getAndIncrement());
+        tasks.add(task);
+        return ResponseEntity.status(HttpStatus.CREATED).body(task);
     }
 
 }
