@@ -50,4 +50,17 @@ public class TaskController {
         return ResponseEntity.status(HttpStatus.CREATED).body(task);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Task> updateTask(@PathVariable Long id, @RequestBody Task task) {
+        return tasks.stream()
+                .filter(t -> t.getId().equals(id))
+                .findFirst()
+                .map(existing -> {
+                    existing.setTitle(task.getTitle());
+                    existing.setCompleted(task.getCompleted());
+                    return ResponseEntity.ok(existing);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 }
